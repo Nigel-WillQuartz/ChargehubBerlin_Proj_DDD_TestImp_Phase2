@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant UI as Streamlit UI (main.py)
+    participant UC1 as StationSearchByPostalCodeUseCase
+    participant PC as PostalCode (Value Object)
+    participant ST as ChargingStationRepository
+    participant GEO as PostalCodeGeoRepository
+    participant AV as AvailabilityService
+    participant ACL as RatingSummaryACL
+    participant RM as StationStatsRepository (Rating Context)
+
+    U->>UI: Enter postal code + click Search
+    UI->>UC1: execute(postal_code, now)
+    UC1->>PC: PostalCode(postal_code) validates 5 digits
+    UC1->>GEO: load_postal_codes_set() + load_centroids()
+    UC1->>ST: load() stations from CSV
+    UC1->>AV: compute(station, now) for candidates
+    UC1->>ACL: get_average_rating(station_id)
+    ACL->>RM: get_average_rating(station_id)
+    RM-->>ACL: float average
+    ACL-->>UC1: float average
+    UC1-->>UI: StationSearchResultDTO (sorted)
+    UI-->>U: Map + station list

@@ -1,0 +1,1 @@
+"""Auth repositories (infrastructure implementations)."""

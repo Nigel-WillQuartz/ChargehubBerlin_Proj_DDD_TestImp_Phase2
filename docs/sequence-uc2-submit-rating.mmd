@@ -1,0 +1,29 @@
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant UI as Streamlit UI (main.py)
+    participant UC2 as SubmitRatingUseCase
+    participant VS as RatingValidationService
+    participant PF as ProfanityFilter
+    participant RR as RatingsRepository
+    participant SR as StationStatsRepository
+    participant UR as UserProfileRepository
+    participant AGG as StationRatingAggregate
+    participant BS as BadgeService
+
+    U->>UI: Select station + enter stars/review + Submit
+    UI->>UC2: execute(user_id, station_id, stars, review, attestation, now)
+    UC2->>VS: validate_stars / validate_review / eligibility
+    UC2->>RR: count_user_ratings_on_date(user_id, today)
+    UC2->>PF: contains_profanity(review)
+    UC2->>RR: get_by_user_and_station(user_id, station_id)
+    UC2->>SR: get_or_create(station_id)
+    UC2->>AGG: add_rating(rating)
+    AGG-->>UC2: updates StationRatingStats (avg)
+    UC2->>RR: add(rating)
+    UC2->>SR: save(stats)
+    UC2->>UR: get_or_create(user_id)
+    UC2->>UR: save(profile with new points)
+    UC2->>BS: evaluate(profile)
+    UC2-->>UI: SubmitRatingResultDTO
+    UI-->>U: Success + points + badges
